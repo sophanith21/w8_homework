@@ -37,11 +37,18 @@ class SongRepositoryMock implements SongRepository {
     ),
   ];
 
+  int numTimeFetch = 0;
   @override
   Future<List<Song>> fetchSongs() async {
-    await Future.delayed(Duration(minutes: 2), () {});
- 
-    return _songs;
+    await Future.delayed(Duration(seconds: 3), () {
+      numTimeFetch++;
+      if (numTimeFetch >= 2) {
+        numTimeFetch = 0;
+        throw Exception("Error! Fetching has been called twice.");
+      }
+    });
+
+    return [..._songs];
   }
 
   @override
@@ -52,6 +59,12 @@ class SongRepositoryMock implements SongRepository {
 
     // - If not found : Throw an error with the message “no song found for id 25 in the database"
 
-    return Future.delayed(Duration.zero); // TO CHANGE !
+    return Future.delayed(Duration(seconds: 3), () {
+      return _songs.firstWhere(
+        (e) => e.id == id,
+        orElse: () =>
+            throw Exception("no song found for id $id in the database"),
+      );
+    });
   }
 }
